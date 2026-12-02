@@ -8,6 +8,13 @@ const STORAGE_KEY = "blisspoint.state.v2";
 // Consecutive failed stats polls per miner id; online flips false only after 3.
 const pollFailures = new Map<string, number>();
 
+// Set to true once the server's state has been read during hydration. Until
+// then the store holds the seed (empty) state, and writing it to localStorage
+// or /api/state would overwrite the real stored state — the server drops
+// passwords for any miner missing from an empty payload, which is why the
+// prompt reappeared on every startup (the boot race).
+let hydrated = false;
+
 const customStorage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
     try {
@@ -18,6 +25,7 @@ const customStorage: StateStorage = {
           // Server stores the flat { miners, ... } shape; zustand's persist
           // middleware expects its { state, version } envelope.
           const isEnvelope = data.state && typeof data.state === "object";
+          hydrated = true; // server read complete; writes are safe from here
           return JSON.stringify(isEnvelope ? data : { state: data, version: 2 });
         }
       }
@@ -48,9 +56,14 @@ const customStorage: StateStorage = {
         console.error("Failed to parse local state for server re-sync", e);
       }
     }
+    hydrated = true; // server read complete (empty or failed); writes are safe
     return local;
   },
   setItem: async (name: string, value: string): Promise<void> => {
+    // Don't persist to localStorage or the server until hydration is complete.
+    // Before that the store holds the seed (empty) state, and writing it would
+    // wipe the real stored miners and passwords (the boot race).
+    if (!hydrated) return;
     localStorage.setItem(name, value);
     try {
       await fetch("/api/state", {
