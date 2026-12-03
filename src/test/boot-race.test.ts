@@ -40,7 +40,7 @@ async function importFreshStore(calls: Call[]) {
     if (u === "/api/state" && (!init || !init.method)) {
       // GET /api/state: defer the response so we can fire pre-hydration state
       // changes (the mount-time pollLive / 1s tick) before it resolves.
-      return new Promise<any>((resolve) => {
+      return new Promise<{ ok: boolean; json: () => Promise<unknown> }>((resolve) => {
         resolveGet = () => resolve({ ok: true, json: () => Promise.resolve(serverState) });
       });
     }
@@ -49,7 +49,7 @@ async function importFreshStore(calls: Call[]) {
     }
     return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, needPassword: false }) });
   });
-  (globalThis as any).fetch = fetchMock;
+  (globalThis as { fetch?: unknown }).fetch = fetchMock;
   vi.resetModules();
   const { useMiners } = await import("@/store/miners");
   return { useMiners, resolveGet };
