@@ -1,8 +1,8 @@
 manifestVersion: 1
-id: blisspoint
+id: heatpunk-blisspoint
 category: bitcoin
 name: Blisspoint
-version: "0.6.4"
+version: "0.6.5"
 tagline: Run your ASIC miner as a space heater
 description: >-
   Blisspoint turns a Bitcoin ASIC miner into an ordinary household appliance:
@@ -32,12 +32,13 @@ path: ""
 defaultUsername: ""
 defaultPassword: ""
 submitter: heatpunk
-submission: https://github.com/getumbrel/umbrel-apps
+submission: https://github.com/heatpunk/umbrel-app-store
 releaseNotes: >-
-  Power targets now show exact watts on small machines like Bitaxe (under
-  500 W), so a 120 W heater reads 120 W instead of 100 W. Big ASICs keep
-  the familiar 50 W steps.
-
-  Also includes 0.6.1–0.6.3: miner passwords stay server-side, Node 24
-  with the October 2026 security fixes, refreshed CA trust store, and a
-  supervised proxy that restarts itself on crash.
+  0.6.5: BraiinsOS miners work out of the box — firmware that hides stats
+  behind a login (e.g. Antminer S9) is detected automatically, and the root
+  password is stored encrypted on the server, never in the browser.
+  Miners without power control now show the slider (display only), with
+  exact watts under 500 W. LAN discovery scans 192.168.0.0/21 and
+  10.0.0.0/21 in parallel (204 s down to ~2 s), with manual IP/CIDR add.
+  Fixed the endless password dialog and a boot race that could wipe the
+  saved password. Bitaxe play/pause via asic-rs 0.8.10.
