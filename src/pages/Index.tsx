@@ -33,6 +33,13 @@ const Index = () => {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
+    // Keep the browser-chrome bars in sync with the app theme: theme-color
+    // tints the Android status bar, color-scheme tints the navigation bar.
+    root.style.colorScheme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#0f0f0f" : "#f9f8f6");
+    }
   }, [theme]);
 
   // Animation tick — smooth lerp every 1 s
