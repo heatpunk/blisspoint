@@ -44,7 +44,7 @@ def bc1_valid(addr):
             return False
         vals.append(_CHARSET.index(ch))
     hrp = [ord(x) >> 5 for x in a[:p]] + [0] + [ord(x) & 31 for x in a[:p]]
-    return _polymod(hrp + vals) == 0
+    return _polymod(hrp + vals) == 1
 
 def scan(paths):
     blocked, warned = [], []
