@@ -35,6 +35,10 @@ regex = "1.13"
 futures = "0.3.34"
 measurements = "0.11.1"
 anyhow = "1.0.104"
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+async-trait = "0.1"
+macaddr = "1"
+semver = "1"
 
 [dev-dependencies]
 axum-test = "21"

@@ -12,6 +12,7 @@
 //!   GET  /api/miners/{ip}/rawdata
 //!   GET  /api/scan?subnet=192.168.1.0/24
 
+mod heatpunk;
 mod map;
 
 use std::net::IpAddr;
@@ -57,6 +58,15 @@ impl AppState {
 // ---------------------------------------------------------------------------
 // JSON response helpers
 // ---------------------------------------------------------------------------
+
+/// Insert our custom firmware entries (heatpunkOS) ahead of the asic-rs defaults.
+fn install_custom_firmwares(factory: MinerFactory) -> MinerFactory {
+    factory.with_firmwares(heatpunk::heatpunk_registry())
+}
+
+fn miner_factory() -> MinerFactory {
+    install_custom_firmwares(MinerFactory::new())
+}
 
 fn json_response<T: Serialize>(status: StatusCode, body: &T) -> Response {
     let json_bytes = serde_json::to_vec(body).unwrap_or_else(|_| b"{}".to_vec());
@@ -157,7 +167,7 @@ async fn miner_stats(
         .and_then(url_decode)
         .filter(|p| !p.is_empty());
 
-    let factory = MinerFactory::new();
+    let factory = miner_factory();
     let mut miner = match factory.get_miner(addr).await {
         Ok(Some(m)) => m,
         Ok(None) => return bad_gateway("miner not found or not supported"),
@@ -239,7 +249,7 @@ async fn handle_pause_resume(
     let password = body.map(|b| b.password.clone()).filter(|p| !p.is_empty());
 
     // Discover the miner
-    let factory = MinerFactory::new();
+    let factory = miner_factory();
     let mut miner = match factory.get_miner(addr).await {
         Ok(Some(m)) => m,
         Ok(None) => {
@@ -351,7 +361,7 @@ async fn miner_set_power(
         Some(body.password.clone())
     };
 
-    let factory = MinerFactory::new();
+    let factory = miner_factory();
     let mut miner = match factory.get_miner(addr).await {
         Ok(Some(m)) => m,
         Ok(None) => {
@@ -435,7 +445,7 @@ async fn miner_rawdata(State(state): State<AppState>, Path(ip): Path<String>) ->
         Err(_) => return bad_request("invalid IP address"),
     };
 
-    let factory = MinerFactory::new();
+    let factory = miner_factory();
     let miner = match factory.get_miner(addr).await {
         Ok(Some(m)) => m,
         Ok(None) => return bad_gateway("miner not found or not supported"),
@@ -463,11 +473,11 @@ async fn scan_lan(Query(params): Query<ScanParams>) -> Response {
 
     // Delegate CIDR and octet-range parsing to asic-rs, retaining legacy a.b.c queries.
     let factory = if subnet.contains('/') {
-        MinerFactory::from_subnet(&subnet)
+        MinerFactory::from_subnet(&subnet).map(install_custom_firmwares)
     } else if subnet.split('.').count() == 3 {
-        MinerFactory::from_range(&format!("{subnet}.1-254"))
+        MinerFactory::from_range(&format!("{subnet}.1-254")).map(install_custom_firmwares)
     } else {
-        MinerFactory::from_range(&subnet)
+        MinerFactory::from_range(&subnet).map(install_custom_firmwares)
     };
 
     // LAN scan tuning (asic-rs 0.8.10):
