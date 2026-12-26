@@ -8,7 +8,7 @@ name = "proxy-rs"
 path = "src/main.rs"
 
 [dependencies]
-asic-rs = { version = "0.8.10", features = [
+asic-rs = { version = "0.9.0", features = [
     "antminer",
     "braiins",
     "whatsminer",
@@ -23,7 +23,7 @@ asic-rs = { version = "0.8.10", features = [
     "nerdaxe",
     "sealminer",
 ] }
-asic-rs-core = "0.8.10"
+asic-rs-core = "0.9.0"
 tokio = { version = "1.54", features = ["full"] }
 axum = { version = "0.8.9", features = ["http1"] }
 serde = { version = "1.0.229", features = ["derive"] }
