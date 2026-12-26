@@ -577,7 +577,7 @@ impl HeatpunkMiner {
         Ok(true)
     }
 
-    fn miner_root<'a>(data: &'a HashMap<DataField, Value>, field: DataField) -> Option<&'a Value> {
+    fn miner_root(data: &HashMap<DataField, Value>, field: DataField) -> Option<&Value> {
         data.get(&field)
     }
 }
@@ -607,13 +607,12 @@ fn board_chip_temp(board: &Value) -> Option<f64> {
     board
         .get("temperatures")
         .and_then(Value::as_array)
-        .map(|temps| {
+        .and_then(|temps| {
             temps
                 .iter()
                 .filter_map(|t| as_f64(t.get("temperature_c")))
                 .fold(None::<f64>, |acc, t| Some(acc.map_or(t, |a| a.max(t))))
         })
-        .flatten()
 }
 
 fn board_working_chips(board: &Value) -> Option<u16> {
